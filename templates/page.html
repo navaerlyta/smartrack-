@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+<header><b>SMART RACK</b><form method="post" action="/logout">{{g.user.nama}} ({{g.user.peran}})
+<input type="hidden" name="csrf" value="{{session.csrf}}"><button>Keluar</button></form></header>
+<div class="wrap"><nav>{% for n,u in menu %}<a href="{{u}}">{{n}}</a>{% endfor %}</nav><main>
+<h2>{{title}}</h2>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="{{c}}">{{m}}</p>{% endfor %}
+{% for a,b in cards %}<div class="card">{{a}}<b>{{b}}</b></div>{% endfor %}
+{% if refresh %}<form class="noprint"><input name="cari" placeholder="Cari rak atau produk lalu Enter" value="{{request.args.get('cari','')}}" style="max-width:320px"></form><br>{% endif %}
+{% for f in forms %}<div class="box"><b>{{f.judul}}</b><form method="{{'get' if f.get('get') else 'post'}}" action="{{f.action}}">
+{% if not f.get('get') %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endif %}
+{% for x in f.fields %}{% if x.type=='hidden' %}<input type="hidden" name="{{x.name}}" value="{{x.value}}">{% else %}<label>{{x.label}}
+{% if x.type=='select' %}<select name="{{x.name}}" {{'required' if x.required}}>{% for v,t in x.options %}<option value="{{v}}" {{'selected' if v==x.value}}>{{t}}</option>{% endfor %}</select>
+{% else %}<input type="{{x.type}}" name="{{x.name}}" value="{{x.value}}" {{'step=any' if x.type=='number'}} {{'required' if x.required}}>{% endif %}</label>{% endif %}{% endfor %}
+<button>{{f.tombol}}</button>{% for t,u in f.get('extra',[]) %}<a class="btn" href="{{u}}">{{t}}</a><button type="button" onclick="print()">Cetak / PDF</button>{% endfor %}</form></div>{% endfor %}
+{% if info %}<p>{{info}}</p>{% endif %}
+{% if cols %}<div class="tbl"><table><tr>{% for c in cols %}<th>{{c}}</th>{% endfor %}</tr>
+{% for r in rows %}<tr>{% for v in r %}<td>{% if v is sequence and v is not string %}{% for b in v %}{% if b.post %}<form method="post" action="{{b.url}}" {% if b.confirm %}onsubmit="return confirm({{b.confirm|tojson|forceescape}})"{% endif %}><input type="hidden" name="csrf" value="{{session.csrf}}"><button>{{b.label}}</button></form>
+{% else %}<a class="btn" href="{{b.url}}">{{b.label}}</a>{% endif %}{% endfor %}{% else %}{{v}}{% endif %}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="{{cols|length}}">Belum ada data.</td></tr>{% endfor %}</table></div>{% endif %}
+</main></div>
+{% if refresh %}<script>setTimeout(()=>{if(document.activeElement.name!=='cari'){const u=new URL(location);u.searchParams.set('auto','1');location.replace(u)}},5000)</script>{% endif %}
+{% endblock %}

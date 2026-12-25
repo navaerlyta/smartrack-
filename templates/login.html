@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<div class="box" style="margin:60px auto">
+<h2>Masuk ke Smart Rack</h2>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="{{c}}">{{m}}</p>{% endfor %}
+<form method="post"><input type="hidden" name="csrf" value="{{session.csrf}}">
+<label>Username<input name="username" required></label><label>Password<input type="password" name="password" required></label>
+<button>Masuk</button></form></div>{% endblock %}
