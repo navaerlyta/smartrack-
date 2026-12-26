@@ -367,7 +367,8 @@ def simulasi():
                 [F("mulai", "Kirim data berat simulasi untuk Rak A1-C3", "hidden", "1")],
                 "Mulai Simulasi")],
                 info="Rak C4 dan C5 sengaja dibiarkan Terputus untuk demo notifikasi.")
-
+_simulasi_jalan = True
+threading.Thread(target=_kirim_simulasi, daemon=True).start()
 # ---- tugas restock ----
 @app.route("/tugas")
 @peran(KG, PR)
