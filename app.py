@@ -15,6 +15,7 @@ KG, TK, PR, SP = "kepala_gudang", "teknisi_iot", "petugas_rak", "staf_pengadaan"
 SEMUA = (KG, TK, PR, SP)
 MENU = [("Beranda Stok", "/", SEMUA), ("Notifikasi", "/notifikasi", SEMUA), ("Pengguna", "/pengguna", (KG,)),
         ("Produk", "/produk", SEMUA), ("Rak", "/rak", (KG, TK)), ("Perangkat", "/perangkat", (KG, TK)),
+        ("Simulasi", "/simulasi", (TK,)),
         ("Tugas Restock", "/tugas", (KG, PR)), ("Pengadaan", "/pengadaan", (KG, SP)),
         ("Laporan", "/laporan", (KG, SP)), ("Riwayat Aktivitas", "/riwayat", (KG,))]
 
@@ -326,6 +327,46 @@ def ingest():
     stok = logic.terima_bacaan(cur(), d, float(w))   # waktu memakai jam server
     g.db.commit()
     return jsonify(stok=stok), 201
+
+# ---- simulasi ESP32 (demo tanpa alat fisik) ----
+STOK_SIMULASI = {"Rak A1":12,"Rak A2":8,"Rak A3":18,"Rak A4":7,"Rak A5":12,
+                 "Rak B1":20,"Rak B2":2,"Rak B3":14,"Rak B4":25,"Rak B5":4,
+                 "Rak C1":15,"Rak C2":18,"Rak C3":0}
+# Rak C4 dan C5 sengaja tidak disimulasikan, biar tetap Terputus
+_simulasi_jalan = False
+
+def _kirim_simulasi():
+    while True:
+        try:
+            c = connect(); cur2 = c.cursor()
+            cur2.execute("""SELECT d.*,r.nama_rak,r.berat_kosong,p.berat_satuan
+                            FROM perangkat d JOIN rak r USING(id_rak)
+                            JOIN produk p USING(id_produk)""")
+            for d in cur2.fetchall():
+                stok = STOK_SIMULASI.get(d["nama_rak"])
+                if stok is None:
+                    continue
+                berat = float(d["berat_kosong"]) + stok * float(d["berat_satuan"]) / float(d["faktor_kalibrasi"])
+                logic.terima_bacaan(cur2, d, berat)
+            c.commit(); c.close()
+        except Exception as e:
+            app.logger.warning("Simulasi: %s", e)
+        time.sleep(20)
+
+@app.route("/simulasi", methods=["GET", "POST"])
+@peran(TK)
+def simulasi():
+    global _simulasi_jalan
+    if request.method == "POST" and not _simulasi_jalan:
+        _simulasi_jalan = True
+        threading.Thread(target=_kirim_simulasi, daemon=True).start()
+        flash("Simulasi ESP32 berjalan, data dikirim tiap 20 detik.", "ok")
+        return redirect("/perangkat")
+    status = "berjalan" if _simulasi_jalan else "belum berjalan"
+    return page("Simulasi ESP32", forms=[form(f"Simulasi {status}",
+                [F("mulai", "Kirim data berat simulasi untuk Rak A1-C3", "hidden", "1")],
+                "Mulai Simulasi")],
+                info="Rak C4 dan C5 sengaja dibiarkan Terputus untuk demo notifikasi.")
 
 # ---- tugas restock ----
 @app.route("/tugas")
