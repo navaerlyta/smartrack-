@@ -330,7 +330,7 @@ def ingest():
 
 # ---- simulasi ESP32 (demo tanpa alat fisik) ----
 STOK_SIMULASI = {"Rak A1":12,"Rak A2":8,"Rak A3":18,"Rak A4":7,"Rak A5":12,
-                 "Rak B1":20,"Rak B2":2,"Rak B3":14,"Rak B4":25,"Rak B5":4,
+                 "Rak B1":20,"Rak B2":2,"Rak B3":14,"Rak B4":25,"Rak B5":0,
                  "Rak C1":15,"Rak C2":18,"Rak C3":0}
 # Rak C4 dan C5 sengaja tidak disimulasikan, biar tetap Terputus
 _simulasi_jalan = False
