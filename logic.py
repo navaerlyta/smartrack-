@@ -13,7 +13,7 @@ def evaluasi(cur, id_rak, stok):
         cur.execute("UPDATE tugas_restock SET status='selesai',waktu_selesai=NOW() WHERE id_rak=%s AND status<>'selesai'", (id_rak,))
         return
     if status != r["status_stok"]:
-        pesan = f"Rak {r['nama_rak']} {status} (stok {stok})"
+        pesan = f"{r['nama_rak']} {status} (stok {stok})"
         notif(cur, "petugas_rak", status, pesan, id_rak)
         if status == "kosong":
             notif(cur, "kepala_gudang", status, pesan, id_rak)
