@@ -267,7 +267,12 @@ def hapus(jenis, i):
     if jenis not in ("produk", "rak"):
         abort(404)
     hanya(KG if jenis == "produk" else TK)
-    run(f"DELETE FROM {jenis} WHERE id_{jenis}=%s", i)   # FK menolak data yang punya riwayat
+    try:
+        run(f"DELETE FROM {jenis} WHERE id_{jenis}=%s", i)   # FK menolak data yang punya riwayat
+    except pymysql.err.IntegrityError:
+        g.db.rollback()
+        flash(f"{jenis.capitalize()} tidak dapat dihapus karena sudah punya riwayat atau masih dipakai.", "err")
+        return redirect("/" + jenis)
     log(f"Hapus {jenis}", lama=i); simpan("Data dihapus."); return redirect("/" + jenis)
 
 # ---- perangkat dan kalibrasi ----
